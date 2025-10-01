@@ -11,15 +11,15 @@ static struct timer_list my_timer;
 static unsigned int counter = 0;
 static unsigned int timeout_jiffies;
 static unsigned int start_jiffies;
+static unsigned int finish_jiffies;
 
 //---------------------------------------
 // Callback
 //---------------------------------------
 static void my_timer_callback(struct timer_list *timer) {
-	unsigned int msecs = jiffies_delta_to_msecs(jiffies -  start_jiffies);
 	counter++;
-	pr_info("min=%d: Hello, timer!\n", msecs/60/1000);
-	if (msecs < 300*1000) {
+	pr_info("min=%d: Hello, timer!\n", counter/2);
+	if (time_before(jiffies, finish_jiffies)) {
 		mod_timer(&my_timer, jiffies + timeout_jiffies);
 	}
 }
@@ -32,6 +32,7 @@ static int __init mod_init(void) {
 	timeout_jiffies = msecs_to_jiffies(timeout_ms);
 	timer_setup(&my_timer, my_timer_callback, 0);
 	start_jiffies = jiffies;
+	finish_jiffies = start_jiffies + msecs_to_jiffies(300*1000);
 	mod_timer(&my_timer, jiffies + timeout_jiffies);
 	pr_info("loaded\n");
 	return 0;
